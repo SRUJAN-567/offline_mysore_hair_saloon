@@ -1,0 +1,375 @@
+🎯 MASTER BUILD PROMPT: OFFLINE Unisex Saloon (Mysore)
+
+Role
+
+● Artifact("OFFLINE_SALOON_BUILD_PROMPT.md")
+Error: Artifacts need a claude.ai login, and this session is authenticating with ANTHROPIC_AUTH_TOKEN, which takes precedence over a claude.ai account. Unset the ANTHROPIC_AUTH_TOKEN environment variable. Then run /login and select "Claude account with subscription".
+Interrupted · What should Claude do instead?
+
+> can u do a bit faster
+
+  Thought for 6s
+
+Here's your senior prompt engineer's master prompt — copy-paste this directly into Claude Code, Cursor, v0, Bolt, or any top-tier AI coder:
+
+---
+
+🎯 MASTER BUILD PROMPT: OFFLINE Unisex Saloon (Mysore)
+
+Role
+
+You are a Staff Frontend Engineer + Security Architect building a production-ready, Gen-Z-aesthetic dual-panel web app for "OFFLINE" — a premium unisex salon in Mysore.
+
+---
+
+Tech Stack (Non-Negotiable)
+
+┌────────────┬─────────────────────────────────┬────────────────────┐
+│   Layer    │             Choice              │        Why         │
+├────────────┼─────────────────────────────────┼────────────────────┤
+│ Framework  │ Next.js 14 (App Router) +       │ Server components, │
+│            │ TypeScript                      │  SEO, edge-ready   │
+├────────────┼─────────────────────────────────┼────────────────────┤
+│            │ Tailwind CSS + CSS Variables    │ Dark/light, Gen-Z  │
+│ Styling    │ (design tokens)                 │ palette,           │
+│            │                                 │ zero-runtime       │
+├────────────┼─────────────────────────────────┼────────────────────┤
+│            │ NextAuth.js v5 (Credentials +   │ Secure,            │
+│ Auth       │ JWT, HttpOnly cookies)          │ session-based,     │
+│            │                                 │ role-aware         │
+├────────────┼─────────────────────────────────┼────────────────────┤
+│            │ Prisma + PostgreSQL             │ Type-safe,         │
+│ Database   │ (Neon/Supabase/PlanetScale)     │ migrations,        │
+│            │                                 │ relation modeling  │
+├────────────┼─────────────────────────────────┼────────────────────┤
+│            │                                 │ Live booking       │
+│ Real-time  │ Socket.io (admin notifications) │ alerts, ban/unban  │
+│            │                                 │ instant            │
+├────────────┼─────────────────────────────────┼────────────────────┤
+│            │ Cloudinary (signed uploads,     │ Salon photos,      │
+│ Images     │ transformations)                │ offers, avatars —  │
+│            │                                 │ optimized          │
+├────────────┼─────────────────────────────────┼────────────────────┤
+│ Validation │ Zod (schemas shared             │ Single source of   │
+│            │ client/server)                  │ truth              │
+├────────────┼─────────────────────────────────┼────────────────────┤
+│ State      │ TanStack Query (server) +       │ Cache + optimistic │
+│            │ Zustand (client UI)             │  updates           │
+├────────────┼─────────────────────────────────┼────────────────────┤
+│ Deploy     │ Vercel (edge functions) + Neon  │ Zero-config,       │
+│            │ Postgres                        │ global CDN         │
+└────────────┴─────────────────────────────────┴────────────────────┘
+
+---
+
+🎨 Gen-Z Visual Identity (Design Tokens)
+
+:root {
+  /* Brand — OFFLINE Mysore */
+  --brand-ink: #0A0A0F;           /* Near-black base */
+  --brand-neon: #00FF88;          /* Signature accent — "salon green" */
+  --brand-neon-dim: #00CC6A;      /* Hover/active */
+  --brand-cream: #FFF8F0;         /* Warm off-white */
+  --brand-slate: #1A1A2E;         /* Dark panel bg */
+  --brand-card: #23233A;          /* Card surfaces */
+  --brand-border: #2E2E4A;        /* Subtle borders */
+  --brand-error: #FF3B5C;         /* Ban/delete actions */
+  --brand-warning: #FFB800;       /* Pending/attention */
+  --brand-success: #00FF88;       /* Confirmed/active */
+
+  /* Typography */
+  --font-display: 'Space Grotesk', sans-serif;  /* Headlines, numbers */
+  --font-body: 'DM Sans', sans-serif;           /* UI, copy */
+  --font-mono: 'JetBrains Mono', monospace;     /* Prices, codes */
+
+  /* Spacing scale */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+
+  /* Radius */
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Shadow system */
+  --shadow-soft: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-neon: 0 0 24px rgba(0,255,136,0.15), 0 4px 16px rgba(0,0,0,0.2);
+  --shadow-elevated: 0 12px 40px rgba(0,0,0,0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-primary: var(--brand-ink);
+    --bg-secondary: var(--brand-slate);
+    --bg-card: var(--brand-card);
+    --text-primary: var(--brand-cream);
+    --text-secondary: rgba(255,248,240,0.7);
+    --text-muted: rgba(255,248,240,0.45);
+    --border-color: var(--brand-border);
+    --accent: var(--brand-neon);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="light"] {
+  --bg-primary: var(--brand-cream);
+  --bg-secondary: #F5F0EB;
+  --bg-card: #FFFFFF;
+  --text-primary: var(--brand-ink);
+  --text-secondary: rgba(10,10,15,0.7);
+  --text-muted: rgba(10,10,15,0.45);
+  --border-color: #E8E0D8;
+  --accent: var(--brand-neon-dim);
+  color-scheme: light;
+}
+
+Vibe: Dark-first, neon accent, glassmorphism cards, micro-interactions on every button, reduced-motion respected.
+
+---
+
+📐 Information Architecture
+
+Public Panel (Visitors/Users)
+
+/                          → Hero + Live Status (Open/Closed banner)
+/services                  → Service grid with prices (real-time from admin)
+/offers                    → Active promotions carousel (admin-controlled)
+/book                      → Multi-step booking flow (service → stylist → slot → confirm)
+/appointments/:token       → User's booking view (magic link, no login required)
+/gallery                   → Salon vibe photos (Cloudinary, lazy-loaded)
+/location                  → Map embed + address + hours + WhatsApp CTA
+/about                     → Brand story, team bios
+
+Admin Panel (Owner Only — /admin behind auth)
+
+/admin/dashboard           → KPIs: today's bookings, revenue, walk-ins, occupancy %
+/admin/services            → CRUD services + prices + duration + stylist mapping
+/admin/offers              → CRUD offers (image, headline, validity, CTA link)
+/admin/bookings            → Table: filter by date/status/stylist; actions: confirm/cancel/reschedule
+/admin/customers           → List: search, ban/unban, view history, export CSV
+/admin/staff               → Stylist profiles, schedules, commission rates
+/admin/settings            → Salon hours, holidays, booking rules, notification prefs
+/admin/analytics           → Charts: revenue trend, service popularity, retention
+
+---
+
+🔐 Security Requirements (Non-Negotiable)
+
+| Threat | Mitigation |
+|--------|------------|
+| Auth bypass | NextAuth v5 + JWT in HttpOnly Secure SameSite=Strict cookies; middleware guards /admin/* |
+| Role escalation | role claim in JWT (user | admin); server-side checks in every API route |
+| SQL injection | Prisma parameterized queries only — zero raw SQL |
+| XSS | React auto-escape + DOMPurify for any rich text (offer descriptions) |
+| CSRF | NextAuth built-in + SameSite cookies |
+| File upload | Cloudinary signed uploads (server-generated signature), type/size validation, transformation on ingest |
+| Rate limiting | Edge middleware: 30 req/min on /api/auth/*, 100 req/min on /api/bookings |
+| Booking tampering | Signed booking tokens (HMAC); users can only view/cancel their own via token |
+| Admin actions audit | Immutable audit log table: actorId, action, targetType, targetId, metadata, timestamp |
+| Secrets | All in Vercel env vars; never in code; DATABASE_URL, NEXTAUTH_SECRET, CLOUDINARY_* |
+
+---
+
+🗄️ Database Schema (Prisma)
+
+prisma
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql", url = env("DATABASE_URL") }
+
+enum Role { USER ADMIN }
+enum BookingStatus { PENDING CONFIRMED CANCELLED COMPLETED NO_SHOW }
+enum ServiceCategory { HAIR SKIN NAILS MASSAGE PACKAGES }
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  phone         String?   @unique
+  name          String
+  passwordHash  String
+  role          Role      @default(USER)
+  isBanned      Boolean   @default(false)
+  avatarUrl     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  bookings      Booking[]
+  auditLogs     AuditLog[]
+}
+
+model Service {
+  id            String           @id @default(cuid())
+  name          String
+  description   String
+  category      ServiceCategory
+  basePrice     Int              // INR paise
+  durationMins  Int
+  isActive      Boolean          @default(true)
+  imageUrl      String?
+  stylists      StylistService[]
+  bookings      Booking[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model Stylist {
+  id          String    @id @default(cuid())
+  name        String
+  bio         String?
+  avatarUrl   String?
+  isActive    Boolean   @default(true)
+  commissionPct Int     @default(50) // percentage
+  services    StylistService[]
+  schedules   Schedule[]
+  bookings    Booking[]
+}
+
+model StylistService {
+  stylistId String
+  serviceId String
+  customPrice Int? // overrides basePrice
+  stylist   Stylist @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  @@id([stylistId, serviceId])
+}
+
+model Schedule {
+  id        String   @id @default(cuid())
+  stylistId String
+  dayOfWeek Int      // 0-6
+  startTime String   // "09:00"
+  endTime   String   // "20:00"
+  isClosed  Boolean  @default(false)
+  stylist   Stylist  @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+}
+
+model Offer {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  imageUrl    String
+  ctaText     String?
+  ctaLink     String?
+  validFrom   DateTime
+  validUntil  DateTime
+  isActive    Boolean  @default(true)
+  displayOrder Int     @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  userId        String
+  serviceId     String
+  stylistId     String
+  slotStart     DateTime
+  slotEnd       DateTime
+  status        BookingStatus @default(PENDING)
+  pricePaise    Int
+  notes         String?
+  token         String        @unique @default(cuid()) // public access token
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  service       Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  stylist       Stylist       @relation(fields: [stylistId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String   // "BAN_USER", "UPDATE_PRICE", "CREATE_OFFER", etc.
+  targetType String  // "User", "Service", "Offer", "Booking"
+  targetId  String
+  metadata  Json?
+  createdAt DateTime @default(now())
+  actor     User     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+}
+
+model SalonSettings {
+  id            String   @id @default("singleton")
+  name          String   @default("OFFLINE")
+  tagline       String?
+  address       String
+  city          String   @default("Mysore")
+  phone         String
+  whatsapp      String
+  email         String
+  mapsEmbedUrl  String
+  openTime      String   @default("09:00")
+  closeTime     String   @default("21:00")
+  timezone      String   @default("Asia/Kolkata")
+  isOpen        Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+}
+
+---
+
+⚡ Key API Routes (Next.js Route Handlers)
+
+┌────────┬────────────────────────┬─────────┬────────────────────────┐
+│ Method │         Route          │  Auth   │        Purpose         │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ GET    │ /api/services          │ Public  │ List active services   │
+│        │                        │         │ with prices            │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ GET    │ /api/offers            │ Public  │ List active offers     │
+│        │                        │         │ (date-filtered)        │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ POST   │ /api/bookings          │ Public  │ Create booking →       │
+│        │                        │         │ returns token          │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ GET    │ /api/bookings/:token   │ Public  │ View booking details   │
+│        │                        │ (token) │                        │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ PATCH  │ /api/bookings/:token/c │ Public  │ User cancels own       │
+│        │ ancel                  │ (token) │ booking                │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ GET    │ /api/admin/dashboard   │ Admin   │ KPI aggregates         │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ CRUD   │ /api/admin/services    │ Admin   │ Full service           │
+│        │                        │         │ management             │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ CRUD   │ /api/admin/offers      │ Admin   │ Full offer management  │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ GET    │ /api/admin/bookings    │ Admin   │ Filtered, paginated    │
+│        │                        │         │ list                   │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ PATCH  │ /api/admin/bookings/:i │ Admin   │ Confirm/cancel/resched │
+│        │ d                      │         │ ule                    │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ GET    │ /api/admin/customers   │ Admin   │ Search, paginate,      │
+│        │                        │         │ export                 │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ PATCH  │ /api/admin/customers/: │ Admin   │ Toggle ban status      │
+│        │ id/ban                 │         │                        │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ GET    │ /api/admin/analytics   │ Admin   │ Chart data             │
+│        │                        │         │ (Recharts-ready)       │
+├────────┼────────────────────────┼─────────┼────────────────────────┤
+│ POST   │ /api/upload/sign       │ Admin   │ Cloudinary signed      │
+│        │                        │         │ upload params          │
+└────────┴────────────────────────┴─────────┴────────────────────────┘
+
+---
+
+🎯 Gen-Z UX Details (Must-Haves)
+
+1. Live Open/Closed Banner — Top strip, animated pulse when open, red when closed; driven by SalonSettings.isOpen + hours
+2. Booking Flow — 4 steps, progress bar, localStorage persistence (survives refresh), haptic feedback on mobile
+3. Price Display — ₹{price} in JetBrains Mono, strikethrough for offer prices
+4. Offer Carousel — Auto-advance 5s, pause on hover, swipe on mobile, Cloudinary f_auto,q_auto,w_800
+5. Admin Tables — TanStack Table v8: column visibility, density toggle, keyboard nav, optimistic updates
+6. Ban/Unban — Toast + audit log entry + real-time socket push to user (if online) → "You've been banned"
+7. Dark/Light Toggle — Persisted in localStorage, respects prefers-color-scheme, instant switch
+8. Reduced Motion — @media (prefers-reduced-motion) disables all non-essential animation
+9. WhatsApp Float Button — Fixed bottom-right, https://wa.me/91XXXXXXXXXX?text=Hi%20OFFLINE...
+10. PWA Manifest — Installable, offline caching for services/offers
+
+---
+
+📱 Responsive Breakpoints
+
+- Mobile: 375px–639px (single column, bottom nav for public)
+- Tablet: 640px–1023px (two-column grids, collapsible admin sidebar)
+- Desktop: 1024px+ (full sidebar, multi-column layouts)
+- Wide: 1440px+ (max-width 1280px centered)
+
+---

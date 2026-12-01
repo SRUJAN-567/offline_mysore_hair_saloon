@@ -1,0 +1,6 @@
+{
+  "name": "OFFLINE Unisex Saloon",
+  "description": "Contemporary unisex hair, skin, and grooming studio in Mysore with real-time booking and studio management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

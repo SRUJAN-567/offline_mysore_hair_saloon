@@ -1,0 +1,236 @@
+{
+  "entities": {
+    "SalonSettings": {
+      "title": "SalonSettings",
+      "description": "Global operational settings for OFFLINE Unisex Saloon in Mysore.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "city": { "type": "string", "maxLength": 60 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "whatsapp": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 120 },
+        "openTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "closeTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "timezone": { "type": "string", "maxLength": 40 },
+        "isOpen": { "type": "boolean" },
+        "holidays": { "type": "array" },
+        "bookingLeadMins": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "address", "city", "phone", "whatsapp", "email", "openTime", "closeTime", "isOpen"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Salon service catalog entry with pricing in INR paise and duration.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 400 },
+        "category": { "type": "string", "enum": ["HAIR", "SKIN", "NAILS", "MASSAGE", "PACKAGES"] },
+        "basePricePaise": { "type": "number" },
+        "offerPricePaise": { "type": "number" },
+        "durationMins": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "stylistIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "category", "basePricePaise", "durationMins", "isActive"]
+    },
+    "Stylist": {
+      "title": "Stylist",
+      "description": "Salon stylist profile, commission rate, and weekly availability.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "roleTitle": { "type": "string", "maxLength": 80 },
+        "bio": { "type": "string", "maxLength": 400 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "isActive": { "type": "boolean" },
+        "commissionPct": { "type": "number" },
+        "workDays": { "type": "array" },
+        "startTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "endTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "roleTitle", "isActive", "commissionPct", "startTime", "endTime"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Promotional campaign displayed in the public offers carousel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 400 },
+        "discountLabel": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "ctaText": { "type": "string", "maxLength": 40 },
+        "ctaLink": { "type": "string", "maxLength": 200 },
+        "validFrom": { "type": "string", "maxLength": 40 },
+        "validUntil": { "type": "string", "maxLength": 40 },
+        "isActive": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "imageUrl", "validFrom", "validUntil", "isActive", "displayOrder"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Curated salon interior and lookbook image entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "caption": { "type": "string", "maxLength": 200 },
+        "displayOrder": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["title", "category", "imageUrl", "isActive", "displayOrder"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile with PII and ban state, restricted to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 6, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "isBanned": { "type": "boolean" },
+        "banReason": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "isBanned"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer appointment record keyed by booking token.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 6, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "customerPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "serviceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "serviceName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "stylistId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "stylistName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "dateStr": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "slotStartIso": { "type": "string", "maxLength": 40 },
+        "slotEndIso": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELLED", "COMPLETED", "NO_SHOW"] },
+        "pricePaise": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "token",
+        "userId",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "serviceId",
+        "serviceName",
+        "stylistId",
+        "stylistName",
+        "dateStr",
+        "slotStartIso",
+        "slotEndIso",
+        "status",
+        "pricePaise"
+      ]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "Public non-PII slot reservation indicator synced atomically with a booking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 6, "maxLength": 128 },
+        "stylistId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "dateStr": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "slotStartIso": { "type": "string", "maxLength": 40 },
+        "slotEndIso": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELLED", "COMPLETED", "NO_SHOW"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "stylistId", "dateStr", "slotStartIso", "slotEndIso", "status"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit trail.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 6, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "action", "targetType", "targetId", "summary"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit admin membership record keyed by UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SalonSettings" },
+      "description": "Global salon operational configuration."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Salon service catalog."
+    },
+    "/stylists/{stylistId}": {
+      "schema": { "$ref": "#/entities/Stylist" },
+      "description": "Salon stylists and schedules."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/Offer" },
+      "description": "Promotional offers carousel items."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Salon gallery photography entries."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer profiles with PII and ban state."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer appointment records."
+    },
+    "/bookedSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "Public non-PII slot occupancy records."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin action audit trail."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin users."
+    }
+  }
+}
