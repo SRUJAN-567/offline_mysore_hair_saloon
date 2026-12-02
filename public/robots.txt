@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://offline-mysore-hair-saloon.vercel.app/sitemap.xml

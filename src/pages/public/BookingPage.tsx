@@ -227,7 +227,16 @@ export function BookingPage() {
       });
       navigate(`/appointments/${token}`);
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Unable to create booking.');
+      let friendly = error instanceof Error ? error.message : 'Unable to create booking.';
+      try {
+        const parsedErr = JSON.parse(friendly) as { error?: string };
+        if (parsedErr?.error) {
+          friendly = parsedErr.error;
+        }
+      } catch {
+        // Use plain message
+      }
+      setFormError(friendly);
     } finally {
       setSubmitting(false);
     }
@@ -525,7 +534,13 @@ export function BookingPage() {
             {user && (
               <div className="flex items-center gap-2 text-xs text-[#008A47] dark:text-[#00FF88]">
                 <UserCheck className="w-4 h-4" />
-                <span>Signed in as {user.email}</span>
+                <span>
+                  Signed in as{' '}
+                  {user.email ||
+                    user.providerData?.find((p) => p.email)?.email ||
+                    user.displayName ||
+                    'Google Guest'}
+                </span>
               </div>
             )}
 

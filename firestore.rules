@@ -23,21 +23,28 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerifiedUser() {
+    function isEmailVerified() {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isVerifiedCustomer() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.firebase.sign_in_provider == 'google.com'
+      );
+    }
+
     function isOwner(uid) {
-      return isVerifiedUser() && request.auth.uid == uid;
+      return isVerifiedCustomer() && request.auth.uid == uid;
     }
 
     function isBootstrappedAdmin() {
-      return isVerifiedUser() && request.auth.token.email == 'srujankaranam07@gmail.com';
+      return isEmailVerified() && request.auth.token.email == 'srujankaranam07@gmail.com';
     }
 
     function isAdmin() {
       return isBootstrappedAdmin() || (
-        isVerifiedUser() &&
+        isEmailVerified() &&
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -133,7 +140,7 @@ service cloud.firestore {
       return data.keys().hasAll(['uid', 'email', 'name', 'phone', 'avatarUrl', 'isBanned', 'banReason', 'createdAt', 'updatedAt']) &&
         data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'avatarUrl', 'isBanned', 'banReason', 'createdAt', 'updatedAt']) &&
         data.uid is string && isValidId(data.uid) &&
-        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.email is string && data.email.size() <= 160 &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
         data.phone is string && data.phone.size() <= 24 &&
         data.avatarUrl is string && data.avatarUrl.size() <= 500 &&
@@ -149,7 +156,7 @@ service cloud.firestore {
         data.token is string && isValidId(data.token) && data.token.size() >= 12 &&
         data.userId is string && isValidId(data.userId) &&
         data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
-        data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 160 &&
+        data.customerEmail is string && data.customerEmail.size() <= 160 &&
         data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 24 &&
         data.serviceId is string && isValidId(data.serviceId) &&
         data.serviceName is string && data.serviceName.size() >= 1 && data.serviceName.size() <= 100 &&
@@ -181,7 +188,7 @@ service cloud.firestore {
       return data.keys().hasAll(['actorId', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt']) &&
         data.keys().hasOnly(['actorId', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt']) &&
         data.actorId is string && data.actorId == request.auth.uid &&
-        data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 160 &&
+        data.actorEmail is string && data.actorEmail.size() <= 160 &&
         data.action is string && data.action.size() >= 2 && data.action.size() <= 60 &&
         data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 40 &&
         data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
@@ -195,7 +202,7 @@ service cloud.firestore {
     }
 
     match /admins/{adminId} {
-      allow get: if isValidId(adminId) && (isOwner(adminId) || isBootstrappedAdmin());
+      allow get: if isValidId(adminId) && ((isEmailVerified() && request.auth.uid == adminId) || isBootstrappedAdmin());
       allow list: if isBootstrappedAdmin();
       allow create, update, delete: if isValidId(adminId) && isBootstrappedAdmin();
     }
@@ -266,9 +273,9 @@ service cloud.firestore {
 
     match /bookings/{bookingId} {
       // PII isolated strictly to booking owner or admin; list enforces resource.data.userId check
-      allow get: if isValidId(bookingId) && (isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
-      allow list: if isAdmin() || (isVerifiedUser() && resource.data.userId == request.auth.uid);
-      allow create: if isValidId(bookingId) && isVerifiedUser() &&
+      allow get: if isValidId(bookingId) && (isAdmin() || (isVerifiedCustomer() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedCustomer() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(bookingId) && isVerifiedCustomer() &&
         isValidBooking(incoming()) &&
         incoming().token == bookingId &&
         incoming().userId == request.auth.uid &&
@@ -279,7 +286,7 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/services/$(incoming().serviceId)) &&
         exists(/databases/$(database)/documents/stylists/$(incoming().stylistId)) &&
         existsAfter(/databases/$(database)/documents/bookedSlots/$(bookingId));
-      allow update: if isValidId(bookingId) && isVerifiedUser() &&
+      allow update: if isValidId(bookingId) && isVerifiedCustomer() &&
         isValidBooking(incoming()) &&
         incoming().token == existing().token &&
         incoming().userId == existing().userId &&
@@ -300,13 +307,13 @@ service cloud.firestore {
       // Public non-PII slot lock documents
       allow get: if isValidId(slotId);
       allow list: if true;
-      allow create: if isValidId(slotId) && isVerifiedUser() &&
+      allow create: if isValidId(slotId) && isVerifiedCustomer() &&
         isValidBookedSlot(incoming()) &&
         incoming().userId == request.auth.uid &&
         incoming().status == 'PENDING' &&
         incoming().updatedAt == request.time &&
         existsAfter(/databases/$(database)/documents/bookings/$(slotId));
-      allow update: if isValidId(slotId) && isVerifiedUser() &&
+      allow update: if isValidId(slotId) && isVerifiedCustomer() &&
         isValidBookedSlot(incoming()) &&
         incoming().userId == existing().userId &&
         incoming().updatedAt == request.time && (

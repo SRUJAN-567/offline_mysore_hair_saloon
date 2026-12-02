@@ -60,18 +60,24 @@ export async function writeAuditLog(params: {
   }
 }
 
+function resolveUserEmail(user: User): string {
+  const fromProvider = user.providerData?.find((p) => p.email)?.email;
+  return (user.email || fromProvider || '').slice(0, 160);
+}
+
 export async function syncCustomerProfile(
   user: User,
   phoneOverride?: string
 ): Promise<CustomerProfile | null> {
   const path = `customers/${user.uid}`;
+  const resolvedEmail = resolveUserEmail(user);
   try {
     const ref = doc(db, 'customers', user.uid);
     const snap = await getDoc(ref);
     if (!snap.exists()) {
       const payload = {
         uid: user.uid,
-        email: (user.email || '').slice(0, 160),
+        email: resolvedEmail,
         name: (user.displayName || 'Guest').slice(0, 80),
         phone: (phoneOverride || '').slice(0, 24),
         avatarUrl: (user.photoURL || '').slice(0, 500),
@@ -96,7 +102,7 @@ export async function syncCustomerProfile(
     const existing = snap.data() as Omit<CustomerProfile, 'id'>;
     const patch: Record<string, unknown> = {
       name: (user.displayName || existing.name || 'Guest').slice(0, 80),
-      email: (user.email || existing.email || '').slice(0, 160),
+      email: (resolvedEmail || existing.email || '').slice(0, 160),
       avatarUrl: (user.photoURL || existing.avatarUrl || '').slice(0, 500),
       updatedAt: serverTimestamp(),
     };
@@ -333,8 +339,9 @@ export async function createBookingAtomic(params: {
   notes: string;
 }): Promise<string> {
   const token = makeSafeId('bk');
+  await syncCustomerProfile(params.user, params.customerPhone);
   try {
-    await syncCustomerProfile(params.user, params.customerPhone);
+    const resolvedEmail = resolveUserEmail(params.user);
     const pricePaise =
       params.service.offerPricePaise != null && params.service.offerPricePaise < params.service.basePricePaise
         ? params.service.offerPricePaise
@@ -348,7 +355,7 @@ export async function createBookingAtomic(params: {
       token,
       userId: params.user.uid,
       customerName: params.customerName.trim().slice(0, 80),
-      customerEmail: (params.user.email || '').slice(0, 160),
+      customerEmail: resolvedEmail,
       customerPhone: params.customerPhone.trim().slice(0, 24),
       serviceId: params.service.id,
       serviceName: params.service.name.slice(0, 100),
