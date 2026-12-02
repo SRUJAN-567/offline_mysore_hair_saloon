@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Ban, Calendar, Check, Clock, LogIn, UserCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { AuthErrorBanner } from '../../components/AuthErrorBanner';
 import { MediaImage } from '../../components/MediaImage';
 import { useSalonData } from '../../hooks/useSalonData';
 import { createBookingAtomic } from '../../lib/firestoreApi';
@@ -518,6 +519,8 @@ export function BookingPage() {
                 </button>
               </div>
             )}
+
+            <AuthErrorBanner inline />
 
             {user && (
               <div className="flex items-center gap-2 text-xs text-[#008A47] dark:text-[#00FF88]">

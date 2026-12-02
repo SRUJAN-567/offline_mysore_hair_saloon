@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { AuthErrorBanner } from '../../components/AuthErrorBanner';
 import { useSalonData } from '../../hooks/useSalonData';
 import { useAppStore } from '../../store/useAppStore';
 import { BOOTSTRAPPED_ADMIN_EMAIL } from '../../types/salon';
@@ -64,6 +65,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               Sign in with your authorized studio owner Google account to manage bookings, services, offers, and staff.
             </p>
           </div>
+          <AuthErrorBanner inline />
           <button
             type="button"
             onClick={() => void signInWithGoogle()}

@@ -1,4 +1,11 @@
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import {
   collection,
   doc,
@@ -9,7 +16,8 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import firebaseConfig from '../../firebase-applet-config.json';
 import { auth, db, googleAuthProvider, handleFirestoreError, OperationType } from '../lib/firebase';
 import { ensureInitialStudioSeed, syncCustomerProfile } from '../lib/firestoreApi';
 import {
@@ -33,10 +41,20 @@ import {
   type StylistItem,
 } from '../types/salon';
 
+export interface AuthErrorInfo {
+  code: string;
+  title: string;
+  message: string;
+  hostname?: string;
+  consoleUrl?: string;
+}
+
 interface SalonContextValue {
   user: User | null;
   authReady: boolean;
   isAdmin: boolean;
+  authError: AuthErrorInfo | null;
+  clearAuthError: () => void;
   customerProfile: CustomerProfile | null;
   settings: SalonSettings;
   services: ServiceItem[];
@@ -61,6 +79,7 @@ export function SalonProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [authError, setAuthError] = useState<AuthErrorInfo | null>(null);
   const [customerProfile, setCustomerProfile] = useState<CustomerProfile | null>(null);
 
   const [settings, setSettings] = useState<SalonSettings>(DEFAULT_SETTINGS);
@@ -79,6 +98,66 @@ export function SalonProvider({ children }: { children: ReactNode }) {
   const prevBanRef = useRef<boolean | null>(null);
   const adminInitRef = useRef(false);
   const knownBookingIdsRef = useRef<Set<string> | null>(null);
+
+  const clearAuthError = useCallback(() => setAuthError(null), []);
+
+  const mapAuthError = useCallback((error: unknown): AuthErrorInfo => {
+    const code = (error as { code?: string })?.code || 'auth/unknown';
+    const rawMsg = error instanceof Error ? error.message : 'Unable to complete Google sign-in.';
+    const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+    const projectId = firebaseConfig.projectId;
+    const authSettingsUrl = `https://console.firebase.google.com/project/${projectId}/authentication/settings`;
+    const providersUrl = `https://console.firebase.google.com/project/${projectId}/authentication/providers`;
+
+    if (code === 'auth/unauthorized-domain') {
+      return {
+        code,
+        title: 'Deployed Domain Needs Authorization',
+        hostname,
+        consoleUrl: authSettingsUrl,
+        message: `Firebase blocked sign-in because "${hostname}" is not listed under Authentication → Settings → Authorized domains for project ${projectId}.`,
+      };
+    }
+    if (code === 'auth/operation-not-allowed') {
+      return {
+        code,
+        title: 'Google Sign-In Disabled',
+        consoleUrl: providersUrl,
+        message: 'Enable the Google provider in Firebase Authentication → Sign-in method.',
+      };
+    }
+    if (code === 'auth/popup-blocked') {
+      return {
+        code,
+        title: 'Pop-up Blocked by Browser',
+        message: 'Please allow pop-ups for this site in your browser bar and click Sign In again.',
+      };
+    }
+    if (code === 'auth/network-request-failed') {
+      return {
+        code,
+        title: 'Network Error During Sign-In',
+        message: 'Check your internet connection or disable strict tracking blockers for accounts.google.com.',
+      };
+    }
+    return {
+      code,
+      title: 'Google Sign-In Failed',
+      message: rawMsg,
+    };
+  }, []);
+
+  // Complete any standalone redirect sign-in if triggered as a popup-blocked fallback
+  useEffect(() => {
+    void getRedirectResult(auth).catch((error) => {
+      const code = (error as { code?: string })?.code;
+      if (code && code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        const mapped = mapAuthError(error);
+        setAuthError(mapped);
+        addToast({ title: mapped.title, description: mapped.message, variant: 'error' });
+      }
+    });
+  }, [addToast, mapAuthError]);
 
   // 1. Auth State & Admin Check
   useEffect(() => {
@@ -344,20 +423,52 @@ export function SalonProvider({ children }: { children: ReactNode }) {
   }, [authReady, user, isAdmin, addToast]);
 
   const signInWithGoogle = async () => {
+    setAuthError(null);
     try {
       const cred = await signInWithPopup(auth, googleAuthProvider);
       return cred.user;
     } catch (error) {
+      const code = (error as { code?: string })?.code || '';
+      const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
+
+      if (code === 'auth/popup-blocked' && !isInIframe) {
+        try {
+          await signInWithRedirect(auth, googleAuthProvider);
+          return null;
+        } catch (redirectError) {
+          const mappedRedirect = mapAuthError(redirectError);
+          setAuthError(mappedRedirect);
+          addToast({
+            title: mappedRedirect.title,
+            description: mappedRedirect.message,
+            variant: 'error',
+          });
+          return null;
+        }
+      }
+
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        addToast({
+          title: 'Sign-in cancelled',
+          description: 'Google sign-in window was closed before completing.',
+          variant: 'warning',
+        });
+        return null;
+      }
+
+      const mapped = mapAuthError(error);
+      setAuthError(mapped);
       addToast({
-        title: 'Sign-in cancelled',
-        description: error instanceof Error ? error.message : 'Unable to complete Google sign-in.',
-        variant: 'warning',
+        title: mapped.title,
+        description: mapped.message,
+        variant: 'error',
       });
       return null;
     }
   };
 
   const logout = async () => {
+    setAuthError(null);
     await signOut(auth);
   };
 
@@ -367,6 +478,8 @@ export function SalonProvider({ children }: { children: ReactNode }) {
         user,
         authReady,
         isAdmin,
+        authError,
+        clearAuthError,
         customerProfile,
         settings,
         services,

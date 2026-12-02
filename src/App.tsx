@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { AuthErrorBanner } from './components/AuthErrorBanner';
 import { BannedBanner } from './components/BannedBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
@@ -67,6 +68,7 @@ function RouterView() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <LiveStatusBanner />
+      <AuthErrorBanner />
       <BannedBanner />
       <Navbar />
       <main className="flex-1">{publicView}</main>
